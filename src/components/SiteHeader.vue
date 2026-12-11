@@ -7,7 +7,7 @@
 
     <nav class="main-nav" aria-label="Main navigation">
       <RouterLink :to="{ name: 'home' }" class="nav-link">Home</RouterLink>
-      <RouterLink :to="{ name: 'signup' }" class="nav-link nav-signup">Sign up</RouterLink>
+      <RouterLink :to="{ name: 'contacts' }" class="nav-link">Contacts</RouterLink>
     </nav>
   </header>
 </template>
