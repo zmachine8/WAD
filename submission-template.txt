@@ -1,4 +1,3 @@
 Team number: Group 5
 Names: Reimo Zukker
 Repository: https://github.com/zmachine8/WAD
-Deployed site: https://zmachine8.github.io/WAD/
