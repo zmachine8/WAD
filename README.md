@@ -4,22 +4,60 @@ PostIt is a shared message board built with Vue, Vue Router, Node.js, Express an
 
 ## Run locally
 
-Requires Node.js 22+ and a running PostgreSQL instance. Create an empty database named `postit` owned by a role named `postit`. For example, from a PostgreSQL admin shell:
+Requires Node.js 22+ and a running PostgreSQL instance.
+
+### Start PostgreSQL with Docker
+
+Run this once to create the homework database container:
+
+```bash
+docker run -d --name wad-hw4-db \
+  -e POSTGRES_USER=postit \
+  -e POSTGRES_PASSWORD=postit \
+  -e POSTGRES_DB=postit \
+  -p 127.0.0.1:5432:5432 \
+  -v wad-hw4-data:/var/lib/postgresql/data \
+  postgres:17
+```
+
+If host port `5432` is already in use, publish `127.0.0.1:5433:5432` instead. If the first attempt left a stopped container with the same name, remove it with `docker rm wad-hw4-db` before rerunning the command with the new port.
+
+Check that PostgreSQL is ready:
+
+```bash
+docker exec wad-hw4-db pg_isready -h 127.0.0.1 -U postit -d postit
+```
+
+For later sessions, use `docker start wad-hw4-db` if the container is stopped. The named volume stores the database between sessions.
+
+### Use an existing PostgreSQL server
+
+Create an empty database named `postit` owned by a role named `postit`. For example, from a PostgreSQL admin shell:
 
 ```bash
 createuser --pwprompt postit
 createdb --owner=postit postit
 ```
 
-From the repository root:
+### Configure and start the app
+
+From the repository root, install the dependencies, create `.env` if it is missing, and generate a JWT secret:
 
 ```bash
 npm ci
-cp .env.example .env
+cp -n .env.example .env
 node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))'
 ```
 
-Put the generated value in `JWT_SECRET` and update `DATABASE_URL` with your PostgreSQL credentials. URL-encode special characters in the database password. Start the API and frontend in separate terminals:
+Put the generated value in `JWT_SECRET` in your local `.env`. The example `DATABASE_URL` matches the Docker command on host port `5432`. If you used host port `5433`, set:
+
+```dotenv
+DATABASE_URL=postgresql://postit:postit@127.0.0.1:5433/postit
+```
+
+For an existing PostgreSQL server, update `DATABASE_URL` with its address and credentials. URL-encode special characters in the database password. Keep `.env` out of Git.
+
+Start the API and frontend in separate terminals:
 
 ```bash
 npm run server
